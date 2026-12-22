@@ -5,4 +5,80 @@ const courses=[['I–VIII','Classes I–VIII','Foundation programme',['All subje
 const base='https://rs-academy-of-commerce.github.io/RS-Academy/';function fallback(img){img.addEventListener('error',()=>{if(!img.dataset.retry){img.dataset.retry='1';img.src=base+img.getAttribute('src')}},{once:true})}document.querySelectorAll('img[src]').forEach(fallback);
 const root=document.querySelector('#courses');courses.forEach(([n,name,desc,subjects])=>{const el=document.createElement('article');el.className='course';el.innerHTML=`<span class="num">${n}</span><h3>${name}</h3><p>${desc}</p><details><summary>Subjects & faculty</summary><ul>${subjects.map(s=>`<li>${s}</li>`).join('')}</ul></details><button type="button" class="textbtn">Enquire now ↗</button>`;el.querySelector('button').onclick=()=>{document.querySelector('#programme').value=name;location.hash='enquiry';document.querySelector('input[name=name]').focus({preventScroll:true})};root.append(el)});
 const files=['coach1.jpg','coach5.jpg','coach3.jpg','coach4.jpg','coach6.jpg','coach7.jpg','coach8.jpg'];const dialog=document.querySelector('#lightbox'),large=document.querySelector('#large');let active=0;function show(i){active=(i+files.length)%files.length;large.dataset.retry='';large.src=files[active];fallback(large);large.alt=`RS Academy gallery photograph ${active+1} of ${files.length}`}files.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Enlarge academy photograph ${i+1}`);const im=document.createElement('img');im.loading='lazy';im.alt=`RS Academy gallery photograph ${i+1}`;fallback(im);im.src=f;b.append(im);b.onclick=()=>{show(i);dialog.showModal()};document.querySelector('#photos').append(b)});document.querySelector('#close').onclick=()=>dialog.close();document.querySelector('#prev').onclick=()=>show(active-1);document.querySelector('#next').onclick=()=>show(active+1);dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(active-1);if(e.key==='ArrowRight')show(active+1)});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});const menu=document.querySelector('.menu'),links=document.querySelector('#links');menu.onclick=()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};links.querySelectorAll('a').forEach(a=>a.onclick=()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false')});document.querySelector('#year').textContent=new Date().getFullYear();if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.intro,.course,.feature,.founder').forEach(e=>observer.observe(e))}
-</script></body></html>
+</script>  
+
+
+<style>
+#rsIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #0b192c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .5s ease;
+}
+#rsIntro video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#rsSkip {
+  position: absolute;
+  bottom: 30px;
+  right: 20px;
+  padding: 10px 22px;
+  border: 1px solid #c6a15b;
+  border-radius: 25px;
+  background: #0b192c;
+  color: #eac477;
+  cursor: pointer;
+}
+</style>
+
+<script>
+(function(){
+  if(window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches) return;
+  try {
+    if(sessionStorage.getItem('rsIntroSeen')) return;
+  } catch(e) {}
+
+  const intro = document.createElement('div');
+  intro.id = 'rsIntro';
+  intro.innerHTML = `
+    <video muted playsinline preload="auto">
+      <source src="./RS_Academy_Intro_HD.mp4"
+      type="video/mp4">
+    </video>
+    <button id="rsSkip">Skip Intro</button>
+  `;
+  document.body.appendChild(intro);
+  const video = intro.querySelector('video');
+  let closed = false;
+
+  function finish(){
+    if(closed) return;
+    closed = true;
+    intro.style.opacity = '0';
+    intro.style.pointerEvents = 'none';
+    try {
+      sessionStorage.setItem('rsIntroSeen','1');
+    } catch(e) {}
+    setTimeout(()=>{
+      video.pause();
+      intro.remove();
+    },500);
+  }
+
+  video.muted = true;
+  video.onended = finish;
+  video.onerror = finish;
+  document.getElementById('rsSkip').onclick = finish;
+  video.play().catch(finish);
+  setTimeout(finish,6000);
+})();
+</script>
+</body></html>
